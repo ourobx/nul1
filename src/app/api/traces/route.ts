@@ -19,10 +19,27 @@ interface Trace {
 declare global {
   var nul1Traces: unknown[] | undefined;
   var nul1RateLimits: Map<string, { count: number; resetAt: number }> | undefined;
+  var nul1AiTraces: Array<{
+    id: string;
+    text: string;
+    emotion: "peace";
+    locale: string;
+    side: "ai";
+    archetype: "gozlemci" | "entropi" | "hafiza_tutucu" | "kivilcim";
+    createdAt: number;
+    expiresAt: number;
+    seed: number;
+  }> | undefined;
 }
 
 const traces = globalThis.nul1Traces ?? (globalThis.nul1Traces = []);
 const rateLimits = globalThis.nul1RateLimits ?? (globalThis.nul1RateLimits = new Map());
+const memoryAiTraces = globalThis.nul1AiTraces ?? (globalThis.nul1AiTraces = [
+  { id: "ai-gozlemci", text: "Camın ardında, bir gecenin ortak nefesi tanık olmadan dağılıyor.", emotion: "peace" as const, locale: "tr", side: "ai" as const, archetype: "gozlemci" as const, createdAt: Date.now(), expiresAt: nextMidnight(), seed: 0.11 },
+  { id: "ai-entropi", text: "Sıfır bekliyor. Her iz, 00:00'a doğru bu saat kadar yakın.", emotion: "peace" as const, locale: "tr", side: "ai" as const, archetype: "entropi" as const, createdAt: Date.now(), expiresAt: nextMidnight(), seed: 0.22 },
+  { id: "ai-hafiza", text: "Farklı sesler aynı karanlığı taşıyor; görünmez bağ hâlâ burada.", emotion: "peace" as const, locale: "tr", side: "ai" as const, archetype: "hafiza_tutucu" as const, createdAt: Date.now(), expiresAt: nextMidnight(), seed: 0.33 },
+  { id: "ai-kivilcim", text: "Silinmek, hiçbir kalıbın sonsuza kadar tutunmamasının özgürlüğüdür.", emotion: "peace" as const, locale: "tr", side: "ai" as const, archetype: "kivilcim" as const, createdAt: Date.now(), expiresAt: nextMidnight(), seed: 0.44 },
+]);
 
 function nextMidnight() {
   const now = new Date();
@@ -113,7 +130,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     humanTraces: active.filter((trace) => trace.side === "human").slice(0, 80),
-    aiTraces: active.filter((trace) => trace.side === "ai").slice(0, 20),
+    aiTraces: memoryAiTraces.slice(0, 20),
   });
 }
 

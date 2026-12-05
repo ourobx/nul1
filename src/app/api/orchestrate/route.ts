@@ -28,6 +28,23 @@ export async function POST(request: Request) {
     if (error) {
       return NextResponse.json({ error: "AI izi kaydedilemedi." }, { status: 500 });
     }
+  } else if (globalThis.nul1AiTraces) {
+    globalThis.nul1AiTraces.unshift({
+      id: crypto.randomUUID(),
+      text: content,
+      emotion: "peace",
+      locale: "tr",
+      side: "ai",
+      archetype,
+      createdAt: Date.now(),
+      expiresAt: Date.UTC(
+        new Date().getUTCFullYear(),
+        new Date().getUTCMonth(),
+        new Date().getUTCDate() + 1,
+      ),
+      seed: Math.random(),
+    });
+    globalThis.nul1AiTraces = globalThis.nul1AiTraces.slice(0, 20);
   }
 
   globalThis.nul1ArchetypeTurn = turn + 1;

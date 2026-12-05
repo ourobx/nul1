@@ -192,21 +192,25 @@ export default function Nul1Experience({
 
     fetch(`/api/traces?locale=${locale}`)
       .then((response) => response.json())
-      .then((data) => {
-        if (data.humanTraces) {
+      .then((data: unknown) => {
+        const payload = data as {
+          humanTraces?: Array<{ id: string; text: string; emotion: string; createdAt: number }>;
+          aiTraces?: Array<{ id: string; archetype: AITrace["archetype"]; text: string }>;
+        };
+        if (payload.humanTraces) {
           const emotionMap: Record<string, EmotionId> = {
             courage: "cesaret", peace: "umut", hope: "umut", melancholy: "melankoli", spark: "merak",
             cesaret: "cesaret", korku: "korku", umut: "umut", melankoli: "melankoli", merak: "merak",
           };
-          const live = data.humanTraces.map((item: { id: string; text: string; emotion: string; createdAt: number }) => {
+          const live = payload.humanTraces.map((item) => {
             const age = Math.max(0, (Date.now() - item.createdAt) / 3600000);
             return makeTrace(item.text, emotionMap[item.emotion] || "umut", age, 1);
           });
           tracesRef.current = live;
           setTraces(tracesRef.current);
         }
-        if (data.aiTraces?.length) {
-          setAiTraces(data.aiTraces.map((item: { id: string; archetype: AITrace["archetype"]; text: string }) => ({
+        if (payload.aiTraces?.length) {
+          setAiTraces(payload.aiTraces.map((item) => ({
             id: item.id,
             archetype: item.archetype,
             text: item.text,
@@ -439,7 +443,10 @@ export default function Nul1Experience({
         body: JSON.stringify({ content: clean, emotion_freq: selectedEmotion, locale }),
       });
       if (!response.ok) throw new Error("İz gönderilemedi.");
-      const data = await response.json();
+      const data = await response.json() as {
+        trace?: { id?: string };
+        error?: string;
+      };
       const trace = makeTrace(clean, selectedEmotion, 0, 1);
       trace.id = data.trace?.id || trace.id;
       tracesRef.current = [trace, ...tracesRef.current].slice(0, 80);

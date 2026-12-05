@@ -46,7 +46,9 @@ export const generateManifestoWithGemini = async (prompt: string) => {
       throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
     }
 
-    const data = await response.json();
+    const data = await response.json() as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
     
     // Parse the response text as JSON
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";

@@ -38,6 +38,8 @@ export async function generateArchetypeText(archetype: ArchetypeKey, context: st
     },
   );
   if (!response.ok) throw new Error("Gemini arketip üretimi başarısız.");
-  const data = await response.json();
+  const data = await response.json() as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
   return String(data.candidates?.[0]?.content?.parts?.[0]?.text || "").trim().slice(0, 320);
 }

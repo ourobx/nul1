@@ -64,7 +64,9 @@ async function synthesize(systemPrompt: string, corpus: string) {
       cache: "no-store",
     });
     if (response.ok) {
-      const data = await response.json();
+      const data = await response.json() as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
       return String(data.choices?.[0]?.message?.content || "").trim();
     }
   }
@@ -82,7 +84,9 @@ async function synthesize(systemPrompt: string, corpus: string) {
       },
     );
     if (response.ok) {
-      const data = await response.json();
+      const data = await response.json() as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
       return String(data.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
     }
   }

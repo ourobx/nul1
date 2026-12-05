@@ -17,7 +17,10 @@ export default function ProofCardModal({ open, onClose }: { open: boolean; onClo
     if (!open) return;
     fetch("/api/archive")
       .then((response) => response.json())
-      .then((data) => setArtifact(data.artifacts?.[0] ?? null))
+      .then((data: unknown) => {
+        const payload = data as { artifacts?: Artifact[] };
+        setArtifact(payload.artifacts?.[0] ?? null);
+      })
       .catch(() => setArtifact(null));
   }, [open]);
 

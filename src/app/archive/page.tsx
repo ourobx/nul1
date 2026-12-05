@@ -17,7 +17,10 @@ export default function ArchivePage() {
   useEffect(() => {
     fetch("/api/archive")
       .then((response) => response.json())
-      .then((data) => setArtifacts(data.artifacts ?? []))
+      .then((data: unknown) => {
+        const payload = data as { artifacts?: Artifact[] };
+        setArtifacts(payload.artifacts ?? []);
+      })
       .catch(() => setArtifacts([]));
   }, []);
 
