@@ -105,8 +105,8 @@ export default function Nul1Experience({
     const width = window.innerWidth;
     const height = window.innerHeight;
     const isMobile = width < 760;
-    const marginX = isMobile ? 46 : 80;
-    const humanWidth = isMobile ? width : width * 0.5;
+    const marginX = isMobile ? 24 : 80;
+    const humanWidth = width * 0.5;
     const marginY = Math.max(120, height * 0.18);
     return {
       id: crypto.randomUUID(),
@@ -264,6 +264,10 @@ export default function Nul1Experience({
       const t = time * 0.001;
       context.clearRect(0, 0, width, height);
       context.save();
+      context.beginPath();
+      context.rect(0, 0, width / 2, height);
+      context.clip();
+      context.save();
       context.translate(width / 2, height / 2);
       context.scale(zoomRef.current, zoomRef.current);
       context.translate(-width / 2, -height / 2);
@@ -280,7 +284,7 @@ export default function Nul1Experience({
         const a = active[i];
         a.x += a.vx;
         a.y += a.vy;
-        if (a.x < 70 || a.x > width - 70) a.vx *= -1;
+        if (a.x < 70 || a.x > width / 2 - 70) a.vx *= -1;
         if (a.y < 95 || a.y > height - 140) a.vy *= -1;
         if (a.ripple > 0) a.ripple = Math.max(0, a.ripple - 0.012);
         const lifeA = lifeRatio(a);
@@ -345,6 +349,7 @@ export default function Nul1Experience({
         context.arc(trace.x, trace.y, highlighted ? 4.5 : 3, 0, Math.PI * 2);
         context.fill();
       }
+      context.restore();
       context.restore();
       frameRef.current = requestAnimationFrame(draw);
     };
