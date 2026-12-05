@@ -93,7 +93,6 @@ export default function Nul1Experience({
   const [machineSynthesisQuote, setMachineSynthesisQuote] = useState("");
   const [proofAvailable, setProofAvailable] = useState(false);
   const [aiTraces, setAiTraces] = useState<AITrace[]>([]);
-  const humanSubmissionCountRef = useRef(0);
 
   const tr = locale === "tr";
 
@@ -439,25 +438,6 @@ export default function Nul1Experience({
       setText("");
       localStorage.setItem(`nul1_key_${new Date().toISOString().slice(0, 10)}`, crypto.randomUUID());
       playChime(emotionFor(selectedEmotion).freq);
-      humanSubmissionCountRef.current += 1;
-      if (humanSubmissionCountRef.current === 1 || humanSubmissionCountRef.current % 5 === 0) {
-        const sequence: AITrace["archetype"][] = ["gozlemci", "entropi", "hafiza_tutucu", "kivilcim"];
-        const sequenceIndex = humanSubmissionCountRef.current === 1
-          ? 0
-          : Math.floor(humanSubmissionCountRef.current / 5) % sequence.length;
-        const archetype = sequence[sequenceIndex];
-        const responses: Record<AITrace["archetype"], string> = {
-          gozlemci: "Sol odadaki duygu yoğunluğu şimdi şefkatli bir tanıklıktan görünür.",
-          entropi: "00:00'a kalan zaman, her iz için mutlak bir geri sayım yaratıyor.",
-          hafiza_tutucu: "Bugünün sesleri farklı dilde ama aynı geceyi taşıyan ortak bir bağ kuruyor.",
-          kivilcim: "Silinmekten korkmayan bir cümle, kalıpların duvarında yeni bir çatlak açabilir.",
-        };
-        setAiTraces((current) => [{
-          id: crypto.randomUUID(),
-          archetype,
-          text: responses[archetype],
-        }, ...current].slice(0, 12));
-      }
       showToast("İzin tuvale bırakıldı. 24 saat boyunca parlayacak.");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "İz gönderilemedi.");
@@ -620,7 +600,7 @@ export default function Nul1Experience({
         <strong>{tr ? "01 // İNSAN BİLİNCİ" : "01 // HUMAN CONSCIOUSNESS"}</strong>
         <span>{activeCount} {tr ? "canlı iz" : "live traces"}</span>
       </section>
-      <section className="ai-chamber">
+      <section className="ai-chamber" aria-label={tr ? "Salt okunur sentetik bilinç odası" : "Read-only synthetic consciousness chamber"} aria-live="polite">
         <div className="ai-chamber-label">
           <strong>{tr ? "00 // SENTETİK BİLİNÇ" : "00 // SYNTHETIC CONSCIOUSNESS"}</strong>
           <span>{tr ? "İnsan girişine kapalı" : "Read-only chamber"}</span>
