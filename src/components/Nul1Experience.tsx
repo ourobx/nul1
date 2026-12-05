@@ -17,6 +17,8 @@ import {
   Play,
   Pause,
   Sunrise,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import ProofCardModal from "@/components/ProofCardModal";
 
@@ -72,6 +74,8 @@ export default function Nul1Experience({
   const audioRef = useRef<AudioContext | null>(null);
   const droneRef = useRef<GainNode | null>(null);
   const frameRef = useRef<number | null>(null);
+  const zoomRef = useRef(1);
+  const pinchDistanceRef = useRef<number | null>(null);
   const tracesRef = useRef<Trace[]>([]);
   const hoveredRef = useRef<Trace | null>(null);
   const lockedRef = useRef<Trace | null>(null);
@@ -93,6 +97,7 @@ export default function Nul1Experience({
   const [machineSynthesisQuote, setMachineSynthesisQuote] = useState("");
   const [proofAvailable, setProofAvailable] = useState(false);
   const [aiTraces, setAiTraces] = useState<AITrace[]>([]);
+  const [zoom, setZoom] = useState(1);
 
   const tr = locale === "tr";
 
@@ -258,6 +263,10 @@ export default function Nul1Experience({
       const height = window.innerHeight;
       const t = time * 0.001;
       context.clearRect(0, 0, width, height);
+      context.save();
+      context.translate(width / 2, height / 2);
+      context.scale(zoomRef.current, zoomRef.current);
+      context.translate(-width / 2, -height / 2);
 
       context.fillStyle = "rgba(255, 255, 255, 0.03)";
       for (let i = 0; i < 28; i += 1) {
@@ -336,6 +345,7 @@ export default function Nul1Experience({
         context.arc(trace.x, trace.y, highlighted ? 4.5 : 3, 0, Math.PI * 2);
         context.fill();
       }
+      context.restore();
       frameRef.current = requestAnimationFrame(draw);
     };
     frameRef.current = requestAnimationFrame(draw);
@@ -387,11 +397,15 @@ export default function Nul1Experience({
   }, [locale, soundEnabled]);
 
   function findTraceAt(x: number, y: number) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const worldX = (x - width / 2) / zoomRef.current + width / 2;
+    const worldY = (y - height / 2) / zoomRef.current + height / 2;
     let closest: Trace | null = null;
     let minDistance = 42;
     for (const trace of tracesRef.current) {
       if (lifeRatio(trace) <= 0.02) continue;
-      const distance = Math.hypot(trace.x - x, trace.y - y);
+      const distance = Math.hypot(trace.x - worldX, trace.y - worldY);
       if (distance < minDistance) {
         minDistance = distance;
         closest = trace;
@@ -559,6 +573,30 @@ export default function Nul1Experience({
     }
   }
 
+  function setCanvasZoom(nextZoom: number) {
+    const clamped = Math.min(2.5, Math.max(0.7, nextZoom));
+    zoomRef.current = clamped;
+    setZoom(clamped);
+  }
+
+  function onCanvasWheel(event: React.WheelEvent<HTMLCanvasElement>) {
+    event.preventDefault();
+    setCanvasZoom(zoomRef.current * (event.deltaY > 0 ? 0.9 : 1.1));
+  }
+
+  function onCanvasTouchMove(event: React.TouchEvent<HTMLCanvasElement>) {
+    if (event.touches.length !== 2) return;
+    const [first, second] = [event.touches[0], event.touches[1]];
+    const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY);
+    if (pinchDistanceRef.current === null) {
+      pinchDistanceRef.current = distance;
+      return;
+    }
+    const ratio = distance / pinchDistanceRef.current;
+    pinchDistanceRef.current = distance;
+    setCanvasZoom(zoomRef.current * ratio);
+  }
+
   function downloadSynthesis() {
     const canvas = summaryRef.current;
     if (!canvas) return;
@@ -593,6 +631,9 @@ export default function Nul1Experience({
         className="trace-canvas"
         onMouseMove={onCanvasMove}
         onClick={onCanvasClick}
+        onWheel={onCanvasWheel}
+        onTouchMove={onCanvasTouchMove}
+        onTouchEnd={() => { pinchDistanceRef.current = null; }}
         aria-label="Geçici kolektif tuval"
       />
       <div className="dual-divider" aria-hidden="true" />
@@ -671,6 +712,18 @@ export default function Nul1Experience({
           </button>
         </div>
       </header>
+
+      <div className="zoom-controls glass-panel" aria-label="Tuval yakınlaştırma kontrolleri">
+        <button type="button" onClick={() => setCanvasZoom(zoomRef.current * 1.15)} aria-label="Yakınlaştır">
+          <ZoomIn size={15} />
+        </button>
+        <button type="button" className="zoom-reset" onClick={() => setCanvasZoom(1)} aria-label="Varsayılan yakınlaştırma">
+          {Math.round(zoom * 100)}%
+        </button>
+        <button type="button" onClick={() => setCanvasZoom(zoomRef.current * 0.87)} aria-label="Uzaklaştır">
+          <ZoomOut size={15} />
+        </button>
+      </div>
 
       {inspector && inspectorEmotion && (
         <aside className="trace-inspector glass-panel">
