@@ -10,6 +10,18 @@
   ],
   "workers_dev": true,
   "preview_urls": true,
+  "triggers": {
+    "crons": [
+      "55 23 * * *",
+      "0 0 * * *"
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NUL1_RATE_LIMIT",
+      "id": "79944c6c14124341a7e06977c547f1ff"
+    }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

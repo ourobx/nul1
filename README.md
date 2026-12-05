@@ -38,6 +38,17 @@ Gerekli ortam değişkenleri:
 
 Cron endpoint'leri `CRON_SECRET` veya Vercel Cron başlığıyla korunur.
 
+### Cloudflare Secrets
+
+```bash
+npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL
+npx wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put CRON_SECRET
+npx wrangler secret put DAILY_SALT_SECRET
+```
+
 ## Vercel
 
 ```bash
