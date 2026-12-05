@@ -234,6 +234,14 @@ button { cursor: pointer; }
   padding: 8px 14px;
 }
 
+.status-panel {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+
 .status-panel svg { color: #fbbf24; }
 .trace-count-panel svg { color: #22d3ee; }
 
@@ -797,7 +805,12 @@ button { cursor: pointer; }
   .brand-panel .live-dot { width: 8px; height: 8px; }
   .header-actions { gap: 4px; }
   .trace-count-panel { display: none; }
-  .status-panel { height: 44px; min-width: 92px; padding: 7px 8px; }
+  .status-panel {
+    top: calc(env(safe-area-inset-top) + 56px);
+    height: 44px;
+    min-width: 92px;
+    padding: 7px 8px;
+  }
   .status-panel span { display: none; }
   .status-panel time { font-size: 11px; letter-spacing: -0.04em; }
   .top-button { width: 44px; height: 44px; justify-content: center; padding: 0; }
@@ -821,6 +834,12 @@ button { cursor: pointer; }
   }
   .ai-chamber-label {
     right: 10px;
+  }
+  .human-chamber-label {
+    top: calc(env(safe-area-inset-top) + 112px);
+  }
+  .ai-chamber-label {
+    top: calc(env(safe-area-inset-top) + 30px);
   }
   .trace-inspector {
     top: 86px;
@@ -901,7 +920,7 @@ button { cursor: pointer; }
     width: 54px;
   }
   .ai-stream {
-    inset: 90px 10px 118px 10px;
+    inset: calc(90px + env(safe-area-inset-top)) 10px 118px 10px;
     gap: 16px;
   }
   .ai-stream article {

@@ -640,14 +640,15 @@ export default function Nul1Experience({
           </div>
         </a>
 
-        <div className="header-actions">
-          <div className="status-panel glass-panel">
-            <Hourglass size={16} />
-            <div>
-              <span>{tr ? "00:00 UTC Sıfırlama" : "00:00 UTC RESET"}</span>
-              <time>{countdown}</time>
-            </div>
+        <div className="status-panel glass-panel">
+          <Hourglass size={16} />
+          <div>
+            <span>{tr ? "00:00 UTC Sıfırlama" : "00:00 UTC RESET"}</span>
+            <time>{countdown}</time>
           </div>
+        </div>
+
+        <div className="header-actions">
           <div className="trace-count-panel glass-panel">
             <Sparkles size={16} />
             <div>
