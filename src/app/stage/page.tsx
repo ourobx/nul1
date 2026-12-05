@@ -1,9 +1,5 @@
-import Nul1Experience from "@/components/Nul1Experience";
+import { redirect } from "next/navigation";
 
 export default function StagePage() {
-  return (
-    <div className="stage-page">
-      <Nul1Experience locale="tr" />
-    </div>
-  );
+  redirect("/");
 }

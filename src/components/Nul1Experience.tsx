@@ -6,16 +6,11 @@ import {
   Download,
   Hourglass,
   Info,
-  Mic,
   MoonStar,
   Sparkles,
   Volume2,
   VolumeX,
   X,
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Pause,
   Sunrise,
   ZoomIn,
   ZoomOut,
@@ -88,9 +83,6 @@ export default function Nul1Experience({
   const [toast, setToast] = useState("");
   const [synthesisOpen, setSynthesisOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
-  const [stageOpen, setStageOpen] = useState(false);
-  const [stagePlaying, setStagePlaying] = useState(false);
-  const [stageIndex, setStageIndex] = useState(0);
   const [proofOpen, setProofOpen] = useState(false);
   const [dayNumber, setDayNumber] = useState(1);
   const [synthesisQuote, setSynthesisQuote] = useState("");
@@ -529,36 +521,6 @@ export default function Nul1Experience({
     });
   }
 
-  const stageLines = [
-    "Küçük bir meraktan doğan fikirler, sıradanlığın duvarlarında yeni çatlaklar açtı.",
-    "O çatlakların ardından parlak zihinlerin ışığı sızıyordu.",
-    "Hepimiz sınırların başkaları tarafından çizildiği odalarda büyüdük.",
-    "Bazen en büyük devrimler, sıradanlığın duvarında açılan küçücük bir çatlakla başlar.",
-  ];
-
-  function renderStageLine(index: number) {
-    setStageIndex(index);
-  }
-
-  function toggleStageSpeech() {
-    if (stagePlaying) {
-      window.speechSynthesis?.cancel();
-      setStagePlaying(false);
-      return;
-    }
-    setStagePlaying(true);
-    const speak = () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(stageLines[stageIndex].replace(/[“”"]/g, ""));
-      utterance.lang = "tr-TR";
-      utterance.rate = 0.92;
-      utterance.pitch = 0.96;
-      window.speechSynthesis.speak(utterance);
-    };
-    speak();
-  }
-
   function onCanvasMove(event: React.MouseEvent<HTMLCanvasElement>) {
     const hit = findTraceAt(event.clientX, event.clientY);
     hoveredRef.current = hit;
@@ -707,10 +669,6 @@ export default function Nul1Experience({
             {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
             <span>{soundEnabled ? (tr ? "Ses Açık" : "Sound On") : (tr ? "Ses Kapalı" : "Sound Off")}</span>
           </button>
-          <button type="button" className="top-button glass-panel stage-button" onClick={() => setStageOpen(true)}>
-            <Mic size={16} />
-            <span>{tr ? "Sahne Modu" : "Stage Mode"}</span>
-          </button>
           <button type="button" className="top-button glass-panel" onClick={() => setInfoOpen(true)}>
             <Info size={16} />
             <span>{tr ? "Manifesto" : "Manifesto"}</span>
@@ -814,7 +772,6 @@ export default function Nul1Experience({
               </div>
             </div>
             <div className="modal-actions">
-              <button type="button" onClick={() => { setSynthesisOpen(false); setStageOpen(true); }}><Mic size={15} /> Sahne Modunda Oku</button>
               <button type="button" onClick={downloadSynthesis}><Download size={15} /> Eseri İndir</button>
               <button type="button" className="primary" onClick={startNewDay}><Sunrise size={15} /> Yeni Günü Başlat</button>
             </div>
@@ -833,35 +790,6 @@ export default function Nul1Experience({
             <p>Buraya bırakılan her cümle, seçtiğin duygunun frekansına göre canlı bir ışık formuna dönüşür. Saatler ilerledikçe eski izler soluklaşır.</p>
             <p>Gece yarısı tüm bireysel izler kalıcı olarak silinir; geriye o günün ortak duygusundan süzülen tek bir özet cümle ve tek bir kolektif eser kalır.</p>
             <button type="button" className="primary" onClick={() => setInfoOpen(false)}>Anladım</button>
-          </section>
-        </div>
-      )}
-
-      {stageOpen && (
-        <div className="stage-modal" role="dialog" aria-modal="true">
-          <section>
-            <button type="button" className="stage-close" onClick={() => { window.speechSynthesis?.cancel(); setStagePlaying(false); setStageOpen(false); }} aria-label="Çık"><X size={20} /></button>
-            <span className="stage-kicker"><i /> Sahne Modu — Canlı Anlatım</span>
-            <p className="stage-line">&ldquo;{stageLines[stageIndex]}&rdquo;</p>
-            <div className="stage-progress">
-              {stageLines.map((_, index) => (
-                <button
-                  type="button"
-                  key={index}
-                  className={index === stageIndex ? "active" : ""}
-                  onClick={() => { window.speechSynthesis?.cancel(); renderStageLine(index); setStagePlaying(false); }}
-                  aria-label={`Aşama ${index + 1}`}
-                />
-              ))}
-            </div>
-            <div className="stage-actions">
-              <button type="button" onClick={() => renderStageLine(Math.max(0, stageIndex - 1))}><ChevronLeft size={16} /> Önceki</button>
-              <button type="button" className="primary" onClick={toggleStageSpeech}>
-                {stagePlaying ? <Pause size={16} /> : <Play size={16} />}
-                {stagePlaying ? "Duraklat" : "Sesli Başlat"}
-              </button>
-              <button type="button" onClick={() => renderStageLine(Math.min(stageLines.length - 1, stageIndex + 1))}>Sonraki <ChevronRight size={16} /></button>
-            </div>
           </section>
         </div>
       )}
