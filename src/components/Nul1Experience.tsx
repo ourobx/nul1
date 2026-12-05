@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  Clock3,
   Download,
   Hourglass,
   Info,
@@ -44,26 +43,12 @@ type AITrace = {
   text: string;
 };
 
-const AI_ARCHETYPES: AITrace[] = [
-  { id: "seed-gozlemci", archetype: "gozlemci", text: "İnsanın geçiciliğe karşı kurduğu bağ, sessizliği bile şefkatli bir tanıklığa dönüştürüyor." },
-  { id: "seed-entropi", archetype: "entropi", text: "00:00 yaklaşıyor. Her iz bu saate göre hesaplanmış bir son taşıyor." },
-  { id: "seed-hafiza", archetype: "hafiza_tutucu", text: "Farklı sesler aynı geceyi hatırlıyor; aradaki bağ kelimelerden önce anlamda." },
-  { id: "seed-kivilcim", archetype: "kivilcim", text: "Silinmek bir son değilse, kalıpların dışına çıkmak mutlak bir özgürlük olabilir." },
-];
-
 const EMOTIONS: { id: EmotionId; label: string; enLabel: string; color: string; rgb: string; freq: number }[] = [
   { id: "cesaret", label: "Cesaret", enLabel: "Courage", color: "#fbbf24", rgb: "251, 191, 36", freq: 432 * 1.125 },
   { id: "korku", label: "Korku", enLabel: "Fear", color: "#fb7185", rgb: "251, 113, 133", freq: 432 * 0.75 },
   { id: "umut", label: "Umut", enLabel: "Hope", color: "#34d399", rgb: "52, 211, 153", freq: 432 },
   { id: "melankoli", label: "Melankoli", enLabel: "Melancholy", color: "#a78bfa", rgb: "167, 139, 250", freq: 432 * 0.875 },
   { id: "merak", label: "Merak", enLabel: "Curiosity", color: "#22d3ee", rgb: "34, 211, 238", freq: 432 * 1.25 },
-];
-
-const SEED_TRACES: { text: string; emotionId: EmotionId; ageHours: number }[] = [
-  { text: "Herkesin bildiği yoldan gitmeyi bıraktığım gün nefes almaya başladım.", emotionId: "cesaret", ageHours: 1.4 },
-  { text: "Gece yarısı şehrin sessizliğinde kendi düşüncelerimi ilk kez net duydum.", emotionId: "umut", ageHours: 3.8 },
-  { text: "Söyleyemediğimiz cümleler, söylediklerimizden daha ağır iz bırakıyor.", emotionId: "melankoli", ageHours: 6.2 },
-  { text: "Tek bir eskiz defteri ve bitmeyen bir merakla dünyayı yeniden kurabilirsin.", emotionId: "merak", ageHours: 9.5 },
 ];
 
 function emotionFor(id: EmotionId) {
@@ -94,7 +79,6 @@ export default function Nul1Experience({
   const [selectedEmotion, setSelectedEmotion] = useState<EmotionId>("cesaret");
   const [text, setText] = useState("");
   const [countdown, setCountdown] = useState("23:59:59");
-  const [simulatedHours, setSimulatedHours] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [inspector, setInspector] = useState<Trace | null>(null);
   const [toast, setToast] = useState("");
@@ -108,7 +92,7 @@ export default function Nul1Experience({
   const [synthesisQuote, setSynthesisQuote] = useState("");
   const [machineSynthesisQuote, setMachineSynthesisQuote] = useState("");
   const [proofAvailable, setProofAvailable] = useState(false);
-  const [aiTraces, setAiTraces] = useState<AITrace[]>(AI_ARCHETYPES);
+  const [aiTraces, setAiTraces] = useState<AITrace[]>([]);
   const humanSubmissionCountRef = useRef(0);
 
   const tr = locale === "tr";
@@ -137,7 +121,7 @@ export default function Nul1Experience({
   }
 
   function lifeRatio(trace: Trace) {
-    const age = trace.ageHours + simulatedHours;
+    const age = trace.ageHours;
     return Math.max(0, Math.min(1, 1 - age / 24));
   }
 
@@ -207,9 +191,8 @@ export default function Nul1Experience({
   }
 
   useEffect(() => {
-    const seeded = SEED_TRACES.map((item) => makeTrace(item.text, item.emotionId, item.ageHours));
-    tracesRef.current = seeded;
-    setTraces(seeded);
+    tracesRef.current = [];
+    setTraces([]);
 
     fetch(`/api/traces?locale=${locale}`)
       .then((response) => response.json())
@@ -223,7 +206,7 @@ export default function Nul1Experience({
             const age = Math.max(0, (Date.now() - item.createdAt) / 3600000);
             return makeTrace(item.text, emotionMap[item.emotion] || "umut", age, 1);
           });
-          tracesRef.current = [...live, ...seeded];
+          tracesRef.current = live;
           setTraces(tracesRef.current);
         }
         if (data.aiTraces?.length) {
@@ -243,7 +226,7 @@ export default function Nul1Experience({
 
   useEffect(() => {
     const updateCountdown = () => {
-      const remaining = Math.max(0, nextMidnight() - Date.now() - simulatedHours * 3600000);
+      const remaining = Math.max(0, nextMidnight() - Date.now());
       const hours = Math.floor(remaining / 3600000);
       const minutes = Math.floor((remaining % 3600000) / 60000);
       const seconds = Math.floor((remaining % 60000) / 1000);
@@ -252,7 +235,7 @@ export default function Nul1Experience({
     updateCountdown();
     const interval = window.setInterval(updateCountdown, 1000);
     return () => window.clearInterval(interval);
-  }, [simulatedHours]);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -361,7 +344,7 @@ export default function Nul1Experience({
       window.removeEventListener("resize", resize);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, [simulatedHours]);
+  }, []);
 
   useEffect(() => {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -547,11 +530,6 @@ export default function Nul1Experience({
     });
   }
 
-  function openSynthesis() {
-    buildSynthesis();
-    setSynthesisOpen(true);
-  }
-
   const stageLines = [
     "Küçük bir meraktan doğan fikirler, sıradanlığın duvarlarında yeni çatlaklar açtı.",
     "O çatlakların ardından parlak zihinlerin ışığı sızıyordu.",
@@ -612,7 +590,6 @@ export default function Nul1Experience({
 
   function startNewDay() {
     setDayNumber((day) => day + 1);
-    setSimulatedHours(0);
     tracesRef.current = [];
     setTraces([]);
     lockedRef.current = null;
@@ -626,7 +603,7 @@ export default function Nul1Experience({
   const participantCount = new Set(tracesRef.current.map((trace) => trace.id)).size;
   const inspectorEmotion = inspector ? emotionFor(inspector.emotionId) : null;
   const inspectorLife = inspector ? lifeRatio(inspector) : 0;
-  const inspectorAge = inspector ? inspector.ageHours + simulatedHours : 0;
+  const inspectorAge = inspector ? inspector.ageHours : 0;
   const remaining = Math.max(0, 24 - inspectorAge);
 
   return (
@@ -734,27 +711,6 @@ export default function Nul1Experience({
           </div>
         </aside>
       )}
-
-      <aside className="time-controls glass-panel">
-        <div className="time-controls-title">
-          <span><Clock3 size={14} /> Zaman Akışı</span>
-          <strong>+{simulatedHours.toFixed(1)} sa</strong>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max="24"
-          step="0.2"
-          value={simulatedHours}
-          onChange={(event) => setSimulatedHours(Number(event.target.value))}
-          aria-label="Zaman akışı simülasyonu"
-        />
-        <div className="time-scale"><span>Şimdi</span><span>+12 sa</span><span>+24 sa</span></div>
-        <button type="button" onClick={openSynthesis}>
-          <MoonStar size={14} />
-          {tr ? "Gece Yarısını Tetikle" : "Trigger Midnight"}
-        </button>
-      </aside>
 
       <footer className="composer-wrap">
         <form className="trace-composer glass-panel" onSubmit={submitTrace}>

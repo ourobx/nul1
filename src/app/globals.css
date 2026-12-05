@@ -803,7 +803,33 @@ button { cursor: pointer; }
     font-size: 8px;
   }
   .inspector-bottom i { width: 36px; }
-  .time-controls { display: none; }
+  .time-controls {
+    display: block;
+    top: 86px;
+    right: 8px;
+    width: 154px;
+    padding: 8px;
+  }
+  .time-controls-title {
+    margin-bottom: 7px;
+  }
+  .time-controls-title span {
+    font-size: 9px;
+  }
+  .time-controls-title svg {
+    display: none;
+  }
+  .time-controls-title strong {
+    font-size: 9px;
+  }
+  .time-scale {
+    display: none;
+  }
+  .time-controls button {
+    min-height: 44px;
+    margin-top: 7px;
+    font-size: 9px;
+  }
   .dual-divider { top: 60px; }
   .composer-wrap {
     right: 0;
